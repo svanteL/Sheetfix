@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SheetFix — Product CSV checker</title>
+<style>
+:root{--ink:#17211d;--muted:#66736d;--line:#e4eae6;--green:#176b4a;--pale:#edf6f0;--bg:#f7faf8;--red:#b54747;--amber:#95621b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1080px)/2))}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.4px}.mark{width:32px;height:32px;border-radius:10px;background:var(--green);color:white;display:grid;place-items:center;font-weight:800}.tag{font-size:12px;color:var(--green);background:var(--pale);padding:5px 9px;border-radius:20px;font-weight:650}
+main{max-width:980px;margin:48px auto;padding:0 20px}.eyebrow{color:var(--green);font-weight:750;text-transform:uppercase;letter-spacing:1.3px;font-size:11px}h1{font-size:clamp(32px,5vw,46px);line-height:1.1;letter-spacing:-1.6px;margin:10px 0 12px}.sub{color:var(--muted);max-width:650px;font-size:16px;margin:0 0 28px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 8px 30px #15291b08}.upload{border:1.5px dashed #b8c9bf;border-radius:13px;background:#fbfdfb;padding:30px 18px;text-align:center}.upload strong{display:block;font-size:17px;margin:8px 0 3px}.upload p{color:var(--muted);margin:0 0 15px;font-size:13px}.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer;font-size:14px}.btn:hover{filter:brightness(.94)}.btn.secondary{background:#edf3ef;color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.privacy{font-size:12px;color:var(--muted);margin-top:13px}.sample{margin-top:17px;text-align:center;color:var(--muted);font-size:13px}.sample button{border:0;background:none;color:var(--green);font-weight:700;text-decoration:underline;cursor:pointer;font:inherit}
+#results{display:none;margin-top:22px}.result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.result-head h2{margin:0;font-size:20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}.stat{border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{font-size:25px;display:block;letter-spacing:-.7px}.stat span{font-size:12px;color:var(--muted)}.issues{border:1px solid var(--line);border-radius:12px;overflow:hidden}.issue{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}.issue:last-child{border:0}.issue b{font-size:13px}.issue small{display:block;color:var(--muted);font-size:12px}.pill{white-space:nowrap;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;background:#fff3e1;color:var(--amber)}.pill.error{background:#fff0f0;color:var(--red)}.pill.ok{background:var(--pale);color:var(--green)}.table-wrap{overflow:auto;margin-top:18px;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-size:12px;min-width:540px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{background:#f7faf8;color:#526159;font-weight:700}tr:last-child td{border:0}.note{font-size:12px;color:var(--muted);margin-top:14px}.fixbox{margin-top:22px;border:1px solid var(--line);border-radius:13px;padding:18px;background:#fcfefc}.fixbox h3{margin:0 0 5px;font-size:17px}.fixbox p{margin:0 0 14px;color:var(--muted);font-size:13px}.editgrid{display:grid;grid-template-columns:145px repeat(3,minmax(0,1fr));gap:9px;align-items:center}.editgrid .head{font-size:11px;color:var(--muted);font-weight:750;letter-spacing:.45px}.editgrid .rowlabel{font-size:12px;font-weight:700;color:#35443b}.editgrid .rowlabel small{display:block;color:var(--amber);font-size:10px;font-weight:600;margin-top:2px}.editgrid input{width:100%;min-width:0;border:1px solid #d9e3dc;border-radius:8px;padding:10px;font:inherit;font-size:12px;background:#fff}.editgrid input:focus{outline:2px solid #b7d9c4;border-color:var(--green)}.editgrid input.needs-value{border-color:#d9a45b;background:#fffaf2}.editor-help{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;border-radius:9px;background:#f2f7f3;color:#526159;font-size:12px;margin:12px 0 14px}.editor-help strong{color:var(--ink)}.fixbox h3{display:flex;align-items:center;gap:8px}.fixbox h3:before{content:"2";display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--green);color:white;font-size:12px}.fixbox .step-caption{font-size:11px;color:var(--green);font-weight:750;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}.fixactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.successmsg{color:var(--green);font-size:12px;margin-top:10px}.empty{padding:18px;color:var(--green);font-weight:650}.footer{margin:26px 0 40px;text-align:center;color:#8a9690;font-size:12px}
+@media(max-width:680px){main{margin:30px auto}.panel{padding:16px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:21px}.editgrid{grid-template-columns:105px repeat(3,minmax(125px,1fr));min-width:500px}.fixbox{overflow:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">S</div>SheetFix</div><div class="tag">FREE DEMO · BETA</div></header>
+<main>
+<div class="eyebrow">Shopify product file checker</div>
+<h1>Clean up your product CSV<br>before you import.</h1>
+<p class="sub">Find common issues in supplier product files in seconds. SheetFix checks your CSV locally in your browser and gives you a clear report of what needs attention.</p>
+<section class="panel">
+ <div class="upload" id="dropzone">
+  <div style="font-size:28px">↥</div><strong>Drop your CSV file here</strong><p>or choose a file from your device · CSV files only</p>
+  <div class="actions"><button class="btn" id="choose">Choose CSV file</button><button class="btn secondary" id="sample">Try sample file</button></div>
+  <input id="file" type="file" accept=".csv,text/csv" hidden>
+  <div class="privacy">🔒 Your file stays in this browser demo. It is not uploaded to a server.</div>
+ </div>
+ <div id="results">
+  <div class="result-head"><h2 id="filename">Scan results</h2><button class="btn secondary" id="report">Download report</button></div>
+  <div class="stats"><div class="stat"><b id="products">0</b><span>Product rows checked</span></div><div class="stat"><b id="issuecount">0</b><span>Issues found</span></div><div class="stat"><b id="clean">0</b><span>Rows with no flagged issues</span></div></div>
+  <div class="issues" id="issues"></div>
+  <div class="table-wrap" id="preview"></div>
+  <div class="fixbox" id="fixbox" style="display:none"><div class="step-caption">Step 2 · Review your data</div><h3>Fix the flagged product details</h3><p>Only edit information you know is correct. The original file stays unchanged, and all other columns are kept in your download.</p><div class="editor-help"><span>ⓘ</span><span><strong>What should I enter?</strong> Fill in the highlighted empty fields using information from your supplier. For duplicate SKUs, give the product a unique SKU. Do not guess prices or product details.</span></div><div class="editgrid" id="editgrid"></div><div class="fixactions"><button class="btn" id="downloadfixed">Download corrected CSV</button><button class="btn secondary" id="resetfix">Reset edits</button></div><div class="successmsg" id="fixmessage">Changes are only applied to the downloaded copy.</div></div><p class="note">SheetFix flags possible problems; it does not change prices, stock, or product data automatically. Always review your file before importing it into Shopify.</p>
+ </div>
+</section>
+<div class="sample">Built as an early product demo. <span>Feedback helps shape what comes next.</span></div>
+<div class="footer">SheetFix · Early demo · Not affiliated with Shopify</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let lastReport='',currentHeaders=[],currentData=[],columnMap={},originalData=[];
+$('choose').onclick=()=>$('file').click();$('sample').onclick=()=>scanText(sampleCSV(),'sheetfix-sample.csv');
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f){if(f.size>5*1024*1024){alert('Please choose a CSV smaller than 5 MB.');return}const r=new FileReader();r.onload=()=>scanText(r.result,f.name);r.readAsText(f)}e.target.value=''});
+const dz=$('dropzone');dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='#176b4a'});dz.addEventListener('dragleave',()=>dz.style.borderColor='#b8c9bf');dz.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='#b8c9bf';const f=e.dataTransfer.files[0];if(f){if(!f.name.toLowerCase().endsWith('.csv')){alert('Please drop a .csv file.');return}if(f.size>5*1024*1024){alert('Please choose a CSV smaller than 5 MB.');return}const r=new FileReader();r.onload=()=>scanText(r.result,f.name);r.readAsText(f)}});
+function parseCSV(text){let rows=[],row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);return rows}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function scanText(text,name){let rows=parseCSV(text.replace(/^\uFEFF/,''));if(rows.length<2){alert('This CSV needs a header row and at least one product row.');return}let headers=rows[0].map(x=>x.trim()),norm=headers.map(x=>x.toLowerCase().replace(/[ _-]/g,''));const find=names=>norm.findIndex(h=>names.includes(h));let sku=find(['variantsku','sku']),title=find(['title','producttitle','name']),price=find(['variantprice','price']);currentHeaders=headers;columnMap={sku,title,price};currentData=rows.slice(1).map(r=>{let c=r.slice();while(c.length<headers.length)c.push('');return c});originalData=currentData.map(r=>r.slice());let problems=[];let skuSeen=new Map();let data=rows.slice(1).map((r,i)=>({line:i+2,cells:r,issues:[]}));
+if(sku<0)problems.push({line:'Header',type:'Missing column',detail:'No SKU column found. Expected a column such as Variant SKU or SKU.',severity:'error'});
+if(title<0)problems.push({line:'Header',type:'Missing column',detail:'No product title column found. Expected Title or Product Title.',severity:'error'});
+if(price<0)problems.push({line:'Header',type:'Missing column',detail:'No price column found. Expected Variant Price or Price.',severity:'warning'});
+data.forEach(p=>{if(title>=0&&!String(p.cells[title]||'').trim())p.issues.push({type:'Missing product title',detail:'Product title is blank.',severity:'error'});if(sku>=0){let v=String(p.cells[sku]||'').trim();if(!v)p.issues.push({type:'Missing SKU',detail:'SKU is blank.',severity:'warning'});else if(skuSeen.has(v)){p.issues.push({type:'Duplicate SKU',detail:'SKU also appears on row '+skuSeen.get(v)+'.',severity:'error'})}else skuSeen.set(v,p.line)}if(price>=0){let v=String(p.cells[price]||'').trim();if(!v)p.issues.push({type:'Missing price',detail:'Price is blank.',severity:'warning'});else if(!/^\d+(\.\d{1,2})?$/.test(v.replace(/\s/g,'')))p.issues.push({type:'Check price format',detail:'Price does not look like a simple number. Check currency symbols and decimal separators.',severity:'warning'})}});
+let rowIssues=data.reduce((n,p)=>n+p.issues.length,0),total=problems.length+rowIssues; $('results').style.display='block';$('filename').textContent=name+' · Scan results';$('products').textContent=data.length;$('issuecount').textContent=total;$('clean').textContent=data.filter(p=>!p.issues.length).length;
+let list=[...problems,...data.flatMap(p=>p.issues.map(x=>({...x,line:p.line})))];$('issues').innerHTML=list.length?list.map(x=>`<div class="issue"><div><b>${esc(x.type)} · Row ${esc(x.line)}</b><small>${esc(x.detail)}</small></div><span class="pill ${x.severity==='error'?'error':''}">${x.severity==='error'?'Needs review':'Check'}</span></div>`).join(''):'<div class="empty">✓ No issues detected by these basic checks.</div>';
+let shown=data.slice(0,8);$('preview').innerHTML='<table><thead><tr>'+headers.slice(0,5).map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+shown.map(p=>'<tr>'+headers.slice(0,5).map((_,i)=>'<td>'+esc(p.cells[i]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(data.length>8?`<div class="note" style="padding:0 12px 10px">Showing first 8 of ${data.length} product rows.</div>`:'');
+renderFixEditor();lastReport='SheetFix scan report\nFile: '+name+'\nProduct rows: '+data.length+'\nIssues: '+total+'\n\n'+list.map(x=>`Row ${x.line} — ${x.type}: ${x.detail}`).join('\n');$('report').disabled=!list.length;$('report').textContent=list.length?'Download report':'No issues to report';$('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderFixEditor(){
+ const box=$('fixbox'),grid=$('editgrid');
+ if(columnMap.title<0||columnMap.sku<0||columnMap.price<0){box.style.display='none';return}
+ box.style.display='block';
+ const seen=new Map();
+ const rowNotes=currentData.map((r,i)=>{
+  const notes=[];const title=String(r[columnMap.title]||'').trim();const sku=String(r[columnMap.sku]||'').trim();const price=String(r[columnMap.price]||'').trim();
+  if(!title)notes.push('Missing product title');
+  if(!sku)notes.push('Missing SKU');else if(seen.has(sku))notes.push('Duplicate SKU');else seen.set(sku,i);
+  if(!price)notes.push('Missing price');
+  return notes;
+ });
+ grid.innerHTML='<div class="head">PRODUCT ROW</div><div class="head">PRODUCT TITLE</div><div class="head">SKU</div><div class="head">PRICE</div>'+currentData.map((r,i)=>{
+  const notes=rowNotes[i];
+  const label=notes.length?notes.join(' · '):'No flagged issues';
+  const titleMissing=!String(r[columnMap.title]||'').trim();
+  const skuMissing=!String(r[columnMap.sku]||'').trim();
+  const priceMissing=!String(r[columnMap.price]||'').trim();
+  const duplicate=notes.includes('Duplicate SKU');
+  return `<div class="rowlabel">Row ${i+2}<small>${esc(label)}</small></div><input aria-label="Product title, row ${i+2}" data-row="${i}" data-col="${columnMap.title}" class="${titleMissing?'needs-value':''}" placeholder="${titleMissing?'Enter product title':'Product title'}" value="${esc(r[columnMap.title]||'')}"><input aria-label="SKU, row ${i+2}" data-row="${i}" data-col="${columnMap.sku}" class="${skuMissing||duplicate?'needs-value':''}" placeholder="${duplicate?'Enter a unique SKU':skuMissing?'Enter SKU':'SKU'}" value="${esc(r[columnMap.sku]||'')}"><input aria-label="Price, row ${i+2}" data-row="${i}" data-col="${columnMap.price}" class="${priceMissing?'needs-value':''}" placeholder="${priceMissing?'Enter price, e.g. 19.99':'Price'}" value="${esc(r[columnMap.price]||'')}">`;
+ }).join('');
+ grid.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{currentData[Number(inp.dataset.row)][Number(inp.dataset.col)]=inp.value;$('fixmessage').textContent='Edits ready. Download the corrected CSV when you are satisfied.';inp.classList.remove('needs-value')}));
+}
+function csvCell(value){let s=String(value??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function downloadCSV(){let rows=[currentHeaders,...currentData],csv=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');let url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='sheetfix-corrected.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('fixmessage').textContent='Corrected CSV downloaded. Please review it before importing into Shopify.'}
+$('downloadfixed').onclick=downloadCSV;
+$('resetfix').onclick=()=>{currentData=originalData.map(r=>r.slice());renderFixEditor();$('fixmessage').textContent='Edits reset to the original file.'};
+
+$('report').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([lastReport],{type:'text/plain'}));a.href=u;a.download='sheetfix-report.txt';a.click();URL.revokeObjectURL(u)};
+function sampleCSV(){return 'Handle,Title,Variant SKU,Variant Price\norganic-cotton-tote,Organic Cotton Tote,TOTE-001,19.99\nceramic-mug,Ceramic Coffee Mug,,12.50\nlinen-shirt,Linen Shirt,SHIRT-002,\nblue-cap,Blue Cap,CAP-004,14.00\ntravel-bottle,Travel Bottle,CAP-004,22.00\n, ,BAG-006,18.00'}
+</script>
+</body></html>
